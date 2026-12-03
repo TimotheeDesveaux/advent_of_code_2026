@@ -1,65 +1,62 @@
+use std::collections::HashSet;
+
 use crate::days::Day;
 
 pub struct Day03;
 
-#[derive(PartialEq)]
-pub enum Tile {
-    Ground,
-    Tree,
-}
-
 impl Day for Day03 {
-    type Input = Vec<Vec<Tile>>;
+    type Input = HashSet<(usize, usize)>;
     fn parse(input_string: &str) -> Self::Input {
         input_string
             .lines()
-            .map(|row| {
-                row.chars()
-                    .map(|c| match c {
-                        '#' => Tile::Tree,
-                        '.' => Tile::Ground,
-                        _ => unreachable!(),
-                    })
-                    .collect()
+            .enumerate()
+            .flat_map(|(i, line)| {
+                line.chars().enumerate().filter_map(move |(j, c)| match c {
+                    '#' => Some((i, j)),
+                    _ => None,
+                })
             })
             .collect()
     }
 
     type Output1 = u32;
     fn part_one(input: &Self::Input) -> Self::Output1 {
-        let mut nb_squares = 0;
-
-        for i in 0..input.len() {
-            for j in 0..input[i].len() {
-                if input[i][j] == Tile::Tree {
-                    nb_squares += count_number_of_squares(input, i, j);
-                }
-            }
-        }
-
-        nb_squares
+        input.iter().fold(0, |acc, (x1, y1)| {
+            acc + input
+                .iter()
+                .filter(|(x2, y2)| {
+                    if x1 == x2 && y1 < y2 {
+                        let dist = y2 - y1;
+                        input.contains(&(x1 + dist, *y1)) && input.contains(&(x1 + dist, y1 + dist))
+                    } else {
+                        false
+                    }
+                })
+                .count() as u32
+        })
     }
 
     type Output2 = u32;
     fn part_two(input: &Self::Input) -> Self::Output2 {
-        0
+        input.iter().fold(0, |acc, (x1, y1)| {
+            acc + input
+                .iter()
+                .filter(|(x2, y2)| {
+                    if x1 <= x2 && y1 < y2 {
+                        let dist_x = x2 - x1;
+                        let dist_y = y2 - y1;
+
+                        if dist_x > *y1 || dist_x > *y2 {
+                            return false;
+                        }
+
+                        input.contains(&(x1 + dist_y, y1 - dist_x))
+                            && input.contains(&(x2 + dist_y, y2 - dist_x))
+                    } else {
+                        false
+                    }
+                })
+                .count() as u32
+        })
     }
-}
-
-fn count_number_of_squares(input: &Vec<Vec<Tile>>, line: usize, column: usize) -> u32 {
-    let mut nb_squares = 0;
-
-    for i in column + 1..input[line].len() {
-        if input[line][i] == Tile::Tree {
-            let dist = i - column;
-            if line + dist < input.len()
-                && input[line + dist][column] == Tile::Tree
-                && input[line + dist][i] == Tile::Tree
-            {
-                nb_squares += 1;
-            }
-        }
-    }
-
-    nb_squares
 }
