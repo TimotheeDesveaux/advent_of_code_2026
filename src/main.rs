@@ -11,8 +11,8 @@ struct Args {
     #[arg(short, long)]
     day: u8,
 
-    #[arg(short, long)]
-    example: Option<u8>,
+    #[arg(short, long, default_value_t = false)]
+    example: bool,
 }
 
 fn main() -> Result<()> {
@@ -21,10 +21,10 @@ fn main() -> Result<()> {
     run_day(args.day, args.example)
 }
 
-fn run_day(day: u8, example: Option<u8>) -> Result<()> {
+fn run_day(day: u8, example: bool) -> Result<()> {
     println!("======== DAY {day} ========");
-    let input_file = if let Some(example_number) = example {
-        format!("example_inputs/day{day:02}/example{example_number:02}.txt")
+    let input_file = if example {
+        "inputs/example.txt".into()
     } else {
         format!("inputs/day{day:02}.txt")
     };
