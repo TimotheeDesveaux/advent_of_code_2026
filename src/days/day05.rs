@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use itertools::{Itertools, repeat_n};
 use nom::{
     IResult, Parser,
@@ -89,6 +91,17 @@ fn operations(input: &str) -> IResult<&str, Operation> {
     .parse(input)
 }
 
+fn explore_reachable(n: u32, operations: &Vec<Operation>, found: &mut HashSet<u32>) {
+    if found.contains(&n) || n > 9999 {
+        return;
+    }
+    found.insert(n);
+
+    for op in operations {
+        explore_reachable(op(n), operations, found);
+    }
+}
+
 impl Day for Day05 {
     type Input = Vec<Operation>;
     fn parse(input_string: &str) -> Self::Input {
@@ -109,6 +122,10 @@ impl Day for Day05 {
 
     type Output2 = u32;
     fn part_two(input: &Self::Input) -> Self::Output2 {
-        0
+        let mut found = HashSet::new();
+
+        explore_reachable(0, input, &mut found);
+
+        found.iter().sum()
     }
 }
