@@ -3,7 +3,7 @@ mod days;
 use anyhow::{Result, bail};
 use clap::Parser;
 
-use crate::days::{Day, day01, day02, day03, day04, day05, day06};
+use crate::days::{Day, day01, day02, day03, day04, day05, day06, day07};
 
 #[derive(Parser, Debug)]
 #[command(about)]
@@ -36,6 +36,7 @@ fn run_day(day: u8, example: bool) -> Result<()> {
         4 => day04::Day04::run_day(input_file),
         5 => day05::Day05::run_day(input_file),
         6 => day06::Day06::run_day(input_file),
+        7 => day07::Day07::run_day(input_file),
         d => bail!("provided unsupported day {d}"),
     }
 }
